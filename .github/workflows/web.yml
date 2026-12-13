@@ -1,7 +1,10 @@
-name: Comprobar y publicar sitio
+name: Agenda de formacion
 
 on:
   push:
+    branches:
+      - main
+  pull_request:
     branches:
       - main
 
@@ -15,26 +18,33 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  comprobar-y-desplegar:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar repositorio
+        uses: actions/checkout@v4
+
+      - name: Comprobar archivos del sitio
+        run: bash scripts/comprobar.sh
+
+      - name: Configurar GitHub Pages
+        if: github.event_name == 'push'
+        uses: actions/configure-pages@v5
+
+      - name: Empaquetar sitio
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: sitio
+
+  publicar:
+    needs: validar
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
-      - name: Descargar repositorio
-        uses: actions/checkout@v4
-
-      - name: Ejecutar comprobaciones del sitio
-        run: bash scripts/comprobar.sh
-
-      - name: Configurar GitHub Pages
-        uses: actions/configure-pages@v5
-
-      - name: Subir artefacto de sitio/
-        uses: actions/upload-pages-artifact@v3
-        with:
-          path: sitio
-
       - name: Desplegar en GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
