@@ -1,0 +1,26 @@
+name: Configuracion de formacion
+
+on:
+  workflow_dispatch:
+
+jobs:
+  comprobar-configuracion:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Comprobar variable y secreto
+        env:
+          URL_FORMACION: ${{ vars.URL_FORMACION }}
+          TOKEN_FORMACION: ${{ secrets.TOKEN_FORMACION }}
+        run: |
+          if [ -z "$URL_FORMACION" ]; then
+            echo "Error: URL_FORMACION está vacía o no definida."
+            exit 1
+          fi
+
+          if [ -z "$TOKEN_FORMACION" ]; then
+            echo "Error: TOKEN_FORMACION está vacío o no definido."
+            exit 1
+          fi
+
+          echo "Variable URL_FORMACION configurada: $URL_FORMACION"
+          echo "Secreto TOKEN_FORMACION presente y no vacío (longitud: ${#TOKEN_FORMACION} caracteres)."
