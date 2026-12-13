@@ -1,0 +1,13 @@
+name: Hola BahíaNet
+
+on:
+  push:
+    branches:
+      - main
+
+jobs:
+  saludo:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Mostrar mensaje de bienvenida
+        run: echo "Bienvenido al sistema de formación de BahíaNet"
